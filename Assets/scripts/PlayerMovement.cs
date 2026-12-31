@@ -5,11 +5,9 @@ using UnityEngine.Serialization;
 
 public class PlayerMovement : MonoBehaviour {
 	[Header("Settings")]
-	[SerializeField] private float moveSpeed = 1f;
 	[SerializeField] private float lookSpeed    = 1f;
 	[SerializeField] private float maxLookAngle = 40f;
-
-	[Header("Movement")]
+	
 	[Header("Velocity")]
 	[SerializeField] private float desiredWalkSpeed = 3f;
 	[SerializeField] private float desiredSprintSpeed = 5f;
@@ -24,24 +22,33 @@ public class PlayerMovement : MonoBehaviour {
 	[SerializeField] private float standHeight         = 1f;
 	[SerializeField] private float crouchHeight        = 0.5f;
 	[SerializeField] private float crouchSpeedModifier = 0.6f;
+	[Header("ADS")]
+	[SerializeField] private float adsDuration = 0.2f;
+	[SerializeField] private float hipFireFov = 60f;
+	[SerializeField] private float adsFov     = 40f;
 
 	[Header("References")]
 	[SerializeField] private Transform yawPivot;
-	[SerializeField] private Transform hipPivot;
+	[SerializeField] private Transform  hipPivot;
+	[SerializeField] private Transform  gunHipPivot;
+	[SerializeField] private Transform  gunAimPivot;
+	[SerializeField] private GameObject gun;
 
 	private Rigidbody rb;
 	private CapsuleCollider cd;
 	
-	private float     sprintInput;
-	private bool     crouchInput;
-	private int       leanInput;
-	private Vector2   movementInput;
-	private Vector2   lookInput;
+	private float   sprintInput;
+	private bool    crouchInput;
+	private int     leanInput;
+	private Vector2 movementInput;
+	private Vector2 lookInput;
+	private bool    adsInput;
 
 	private float yaw;
 	private float pitch;
 	private float roll;
 	private float height;
+	private float adsProgress;
 
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	void Start() {
@@ -57,6 +64,7 @@ public class PlayerMovement : MonoBehaviour {
 	private void OnLeanLeft(InputValue  input) => leanInput = leanInput == -1 ? 0 : -1;
 	private void OnLeanRight(InputValue input) => leanInput = leanInput == 1 ? 0 : 1;
 	private void OnCrouch(InputValue    input) => crouchInput = !crouchInput;
+	private void OnAim(InputValue      input) => adsInput = !adsInput;
 
 	private void Update() {
 		yaw   = Mathf.Repeat(yaw  + lookInput.x * lookSpeed, 360);
@@ -73,6 +81,14 @@ public class PlayerMovement : MonoBehaviour {
 		cd.height              = height;
 		cd.center              = new Vector3(0, (height - standHeight) / 2, 0);
 		yawPivot.localPosition = cd.center;
+		
+		var adsTarget = adsInput ? 1 : 0;
+		adsProgress = Mathf.MoveTowards(adsProgress, adsTarget, Time.deltaTime / adsDuration);
+		var fov = Mathf.Lerp(hipFireFov, adsFov, adsProgress);
+		Camera.main.fieldOfView = fov;
+		
+		var gunPos                      = Vector3.Lerp(gunHipPivot.localPosition, gunAimPivot.localPosition, adsProgress);
+		gun.transform.localPosition = gunPos;
 	}
 
 	private void FixedUpdate() {
