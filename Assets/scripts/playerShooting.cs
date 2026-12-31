@@ -4,24 +4,39 @@ using UnityEngine.Serialization;
 
 public class playerShooting : MonoBehaviour {
 	[Header("Settings")]
-	[SerializeField] private float impactForce;
+	[SerializeField] private float bulletSpeed = 375f;
+	[SerializeField] private float bulletMass = 0.008f;
 	
 	[Header("References")]
 	[SerializeField] private GameObject bulletHolePrefab;
 	[SerializeField] private GameObject bloodParticleSystem;
-
+	
     private void OnAttack(InputValue input) {
 	    var rayCast = Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out var hit);
 	    
 	    if (!rayCast) return;
 	    
-	    Instantiate(bulletHolePrefab, hit.point + hit.normal * 0.01f, Quaternion.LookRotation(-hit.normal), hit.collider.transform);	
 	    
-	    if (!hit.collider.gameObject.GetComponentInParent<enemyController>()) return;
-	    var ec = hit.collider.gameObject.GetComponentInParent<enemyController>();
-	    ec.Die();
-	    var eRb = hit.collider.gameObject.GetComponentInParent<Rigidbody>();
-	    eRb.AddForceAtPosition(-hit.normal * impactForce, hit.point, ForceMode.Impulse);
-	    Instantiate(bloodParticleSystem, hit.point + 0.1f * hit.normal, Quaternion.LookRotation(hit.normal), hit.collider.transform);
+	    
+	    
+	    
+
+	    
+
+	    var     surface = hit.collider.GetComponentInParent<SurfaceContainer>().Surface;
+
+	    var     speed = bulletSpeed;
+	    
+	    while (speed > 0) {
+		    surface.OnHit(hit, ref speed, Camera.main.transform.forward, out var exit);
+		    rayCast = Physics.Raycast(exit, Camera.main.transform.forward, out hit);
+		    if (!rayCast) break;
+
+		    if (!hit.collider.gameObject.GetComponentInParent<enemyController>()) continue;
+		    var ec = hit.collider.gameObject.GetComponentInParent<enemyController>();
+		    ec.Die();
+		    var eRb = hit.collider.gameObject.GetComponentInParent<Rigidbody>();
+		    eRb.AddForceAtPosition(-hit.normal * bulletSpeed * bulletMass, hit.point, ForceMode.Impulse);
+	    }
     }
 }
