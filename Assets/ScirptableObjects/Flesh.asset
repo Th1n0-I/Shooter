@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61948d09663df3e4f8f49283d366c299, type: 3}
   m_Name: Flesh
   m_EditorClassIdentifier: Assembly-CSharp::SurfaceType
-  bulletHoleDecal: {fileID: 0}
-  bulletHitParticle: {fileID: 0}
-  hardness: 0
+  bulletEffectPrefab: {fileID: 2706833503252865366, guid: ee5183287582c0b46b9134242caac390, type: 3}
+  hardness: 300
