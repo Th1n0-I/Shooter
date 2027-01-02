@@ -15,8 +15,8 @@ public class SurfaceType : ScriptableObject {
 		}
 	}
 	
-	public void OnHit(RaycastHit hit, ref float speed, Vector3 bulletDir, out RaycastHit exit) {
-		var rayCast = hit.collider.Raycast(new Ray(hit.point + bulletDir.normalized * (speed / hardness), -bulletDir.normalized), out RaycastHit newHit, speed / hardness);
+	public void OnHit(RaycastHit hit, ref float speed, Vector3 bulletDir, float bulletMass, out RaycastHit exit) {
+		var rayCast = hit.collider.Raycast(new Ray(hit.point + bulletDir.normalized * ((0.5f * bulletMass * speed * speed) / hardness), -bulletDir.normalized), out RaycastHit newHit, ((0.5f * bulletMass * speed * speed) / hardness));
 		
 		PlaceBulletEffects(hit.point, hit.normal, bulletDir, hit.collider.transform);
 		
@@ -28,7 +28,8 @@ public class SurfaceType : ScriptableObject {
 		
 		PlaceBulletEffects(newHit.point, newHit.normal, bulletDir, newHit.collider.transform);
 		
-		
-		speed -= hardness * Vector3.Distance(hit.point, newHit.point);
+		var energy     = 0.5f * bulletMass * speed * speed;
+		var energyLeft = Mathf.Max(0, energy - hardness * Vector3.Distance(hit.point, newHit.point)) ;
+		speed = Mathf.Sqrt(2f * energyLeft / bulletMass);
 	}
 }
